@@ -14,6 +14,7 @@ import { addCacheControl } from "./helpers/cache-control";
 import { createTaskTool } from "./tools/tasktool";
 import { createAskUserTool } from "./tools/askUserTool";
 import { createTodoTool } from "./tools/todoTool";
+import { createWebSearchTool } from "./tools/webSearchTool";
 
 const workingDir = resolve(process.argv[2] || process.cwd());
 const sandboxType = process.env.SANDBOX || "local";
@@ -29,6 +30,7 @@ const tools = {
   bash: createBashTool(workingDir, sandbox),
   askUser: createAskUserTool(),
   todo: createTodoTool(),
+  webSearch: createWebSearchTool(),
 };
 const toolsWithTask = {
   ...tools,
@@ -38,7 +40,7 @@ const agent = new ToolLoopAgent({
   model: "anthropic/claude-haiku-4.5",
   instructions: buildSystemPrompt({
     workingDirectory: workingDir,
-    toolNames: ["read", "grep", "bash"],
+    toolNames: ["read", "grep", "bash", "webSearch"],
     sandboxType: "local",
     gitBranch: readGitBranch(workingDir),
     projectContext: getProjectContext(workingDir),
@@ -59,7 +61,10 @@ const agent = new ToolLoopAgent({
       ? pruneMessages({
           messages: options.messages,
           toolCalls: [
-            { type: "before-last-3-messages", tools: ["bash", "grep"] },
+            {
+              type: "before-last-3-messages",
+              tools: ["bash", "grep", "webSearch"],
+            },
           ],
         })
       : undefined;
@@ -74,7 +79,10 @@ const agent = new ToolLoopAgent({
       pruneMessages({
         messages,
         toolCalls: [
-          { type: "before-last-3-messages", tools: ["bash", "grep"] },
+          {
+            type: "before-last-3-messages",
+            tools: ["bash", "grep", "webSearch"],
+          },
         ],
       }),
     ),

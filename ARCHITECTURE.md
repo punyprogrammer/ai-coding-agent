@@ -25,7 +25,7 @@ CLI args
   -> resolve working directory
   -> create sandbox
   -> lifeCycle.afterStart (no hooks are registered)
-  -> build tools: read, grep, bash, askUser
+  -> build tools: read, grep, bash, askUser, todo, webSearch
   -> wrap those with task
   -> buildSystemPrompt(...)
   -> ToolLoopAgent.generate({ prompt })
@@ -56,6 +56,8 @@ The final `console.log` of tool calls prints objects, so the terminal shows `[ob
 | `tools/grepTool.ts` | Regex search via `grep` |
 | `tools/bashTool.ts` | Run one shell command |
 | `tools/askUserTool.ts` | Print a multiple-choice question |
+| `tools/todoTool.ts` | In-memory task list for multi-step work |
+| `tools/webSearchTool.ts` | Tavily web search |
 | `tools/tasktool.ts` | Delegate to an explorer or executor subagent |
 | `sandbox/sandbox.ts` | `Sandbox` and `SandboxLifeCycle` interfaces |
 | `sandbox/local-sandbox.ts` | Host filesystem and `execSync` |
@@ -108,6 +110,18 @@ grep -rn --exclude-dir=node_modules --exclude-dir=.git --include='<glob>' -E '<p
 - A thrown error returns `error.message`.
 
 The description still says an approval mode can block commands. The execute function does not call `createApproval`. `cwd` is accepted and not used.
+
+### todo
+
+`createTodoTool()` keeps one in-memory list for the process. Actions are `add`, `start`, `complete`, and `list`. States are `pending`, `in_progress`, and `completed`. `start` refuses when another item is already `in_progress`. The list is empty again on the next process.
+
+### webSearch
+
+`createWebSearchTool()` posts the query to `https://api.tavily.com/search` with `search_depth: basic`, `max_results: 5`, one chunk per source, and `include_answer: true`. The key is `TAVILY_API_KEY` from the environment. Bun loads `.env` automatically. A missing key returns `Web search is unavailable: TAVILY_API_KEY is not set.` A non-OK response returns the status and the first 300 characters of the body. Each snippet is trimmed to 400 characters.
+
+The description tells the model to use it for versions, docs, and other facts outside the repo, and to use `read`, `grep`, or `bash` for this project's files.
+
+Subagents do not receive `webSearch`.
 
 ### askUser
 
@@ -162,7 +176,7 @@ Optional fields `expiresAt` and `snapshot` exist on the interface. The local san
 
 1. Working directory.
 2. Sandbox line, when `sandboxType` is set. `index.ts` always passes `"local"`, including when `SANDBOX=just-bash`.
-3. Agency: use tools, do not only describe the plan. The listed tools are whatever `toolNames` contains. `index.ts` passes `read`, `grep`, and `bash`, so the text does not mention `task` or `askUser`.
+3. Agency: use tools, do not only describe the plan. The listed tools are whatever `toolNames` contains. `index.ts` passes `read`, `grep`, `bash`, and `webSearch`, so the text does not mention `task`, `askUser`, or `todo`.
 4. Current git branch, when `readGitBranch` returns one. That command is `git branch --show-current` with a 5 second timeout. A missing repo or a detached HEAD yields `undefined`, and the line is skipped.
 5. Guardrails: small changes, reuse existing patterns, no new dependencies without asking, do not read a file twice, do not delegate the same investigation twice.
 6. `AGENTS.md` body, when `getProjectContext` returns one.
@@ -181,7 +195,7 @@ Two hooks shape the messages sent to the model.
 
 `prepareStep` runs before every model call, including the tool loop:
 
-1. `pruneMessages` removes `bash` and `grep` tool calls and results that sit before the last three messages. `read`, `task`, and `askUser` results stay.
+1. `pruneMessages` removes `bash`, `grep`, and `webSearch` tool calls and results that sit before the last three messages. `read`, `task`, `askUser`, and `todo` results stay.
 2. `addCacheControl` sets `providerOptions.anthropic.cacheControl` to `{ type: "ephemeral" }` on selected messages. Anthropic allows 4 breakpoints. The helper marks every message except the last two, and when that set is larger than 4 it keeps the first message plus the three latest candidates.
 
 Claude Haiku 4.5 caches a prefix only when it is at least 4096 tokens. Shorter requests accept the breakpoint and report cache read 0 and cache write 0.
