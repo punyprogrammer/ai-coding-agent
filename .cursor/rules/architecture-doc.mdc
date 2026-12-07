@@ -1,0 +1,15 @@
+---
+description: Keep ARCHITECTURE.md in sync with code changes
+alwaysApply: true
+---
+
+# Architecture document
+
+`ARCHITECTURE.md` at the repository root is the source of truth for how this agent is structured and how a request runs.
+
+When a change alters behavior, tools, sandboxing, prompts, approval, caching, pruning, models, or the agent loop, update `ARCHITECTURE.md` in the same change.
+
+- Describe the behavior the code has now, including gaps.
+- Update the affected section. Do not leave a stale step, tool, or file path in place.
+- Add a new module to the layout table when a new source file participates in the flow.
+- Leave the document unchanged for edits that do not change behavior, such as formatting or comments.

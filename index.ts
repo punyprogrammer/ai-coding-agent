@@ -13,6 +13,7 @@ import { SandboxLifeCycle } from "./sandbox/sandbox";
 import { addCacheControl } from "./helpers/cache-control";
 import { createTaskTool } from "./tools/tasktool";
 import { createAskUserTool } from "./tools/askUserTool";
+import { createTodoTool } from "./tools/todoTool";
 
 const workingDir = resolve(process.argv[2] || process.cwd());
 const sandboxType = process.env.SANDBOX || "local";
@@ -27,6 +28,7 @@ const tools = {
   grep: createGrepTool(workingDir, sandbox),
   bash: createBashTool(workingDir, sandbox),
   askUser: createAskUserTool(),
+  todo: createTodoTool(),
 };
 const toolsWithTask = {
   ...tools,
