@@ -4,7 +4,10 @@
   "type": "module",
   "scripts": {
     "start": "bun run index.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "echo 'No linter configured'",
+    "test": "jest backend/health.test.js",
+    "verify": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {
     "ai": "^6.0.69",

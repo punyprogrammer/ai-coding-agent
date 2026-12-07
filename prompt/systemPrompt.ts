@@ -56,4 +56,5 @@ export function buildSystemPrompt(context: PromptContext) {
      
     Specific tasks (with file paths, line numbers, or precise instructions) do not
     need askUser. Act directly.`);
+  return sections.join("\n");
 }
