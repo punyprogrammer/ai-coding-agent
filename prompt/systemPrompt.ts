@@ -18,7 +18,9 @@ export function buildSystemPrompt(context: PromptContext) {
     # Agency
     - USE your tools. Read files, search code, run commands, then answer.
     - Do NOT explain what you WOULD do. Actually do it.
-    - Available tools: ${context.toolNames.join(", ")}`);
+    - Available tools: ${context.toolNames.join(", ")}
+    - Search before reading. Use grep first, then read only what you'll change.
+    - Don't read files "just in case." Read what you need when you need it.`);
   if (context.gitBranch) {
     sections.push(`- Current Git Branch: ${context.gitBranch}`);
   }
