@@ -8,6 +8,10 @@ A single-process command-line agent. It takes a working directory and a prompt, 
 
 Runtime is Bun (`bun run index.ts`). The language model id is the AI Gateway string `anthropic/claude-haiku-4.5`. Dependencies are `ai`, `zod`, and `just-bash`.
 
+### TBD
+  Agent Streaming
+  
+
 ## Entry
 
 ```text
