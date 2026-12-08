@@ -4,6 +4,7 @@ export interface PromptContext {
   toolNames: string[];
   gitBranch?: string;
   projectContext?: string;
+  verificationCommands?: string[];
 }
 
 export function buildSystemPrompt(context: PromptContext) {
@@ -36,18 +37,24 @@ export function buildSystemPrompt(context: PromptContext) {
     # Project Instructions (from AGENTS.md)
     ${context.projectContext}`);
   }
-  //   push verification gate
+  const gates = context.verificationCommands?.length
+    ? context.verificationCommands
+        .map((command, index) => `${index + 1}. \`${command}\``)
+        .join("\n")
+    : "(no verification commands discovered for this project)";
   sections.push(`
     # Verification
-    After making changes, verify your work:
-    1. Run \`npx tsc --noEmit\` when TypeScript is present
-    2. Run lint, test, or build commands only if they exist in this project and are allowed by the current approval mode
-    3. Report exactly what you ran, what was blocked, and what was unavailable
-    4. Do NOT inflate partial verification into a blanket success claim
-     
-    Do NOT claim "tests pass" without running them.
-    Scope your claims honestly. "Verification was limited because writes were blocked" is honest.
-    "All tests pass" when you didn't run them is not.`);
+    After making changes, verify your work by running these gates in order:
+${gates}
+
+    Run each gate, capture the output, and report what passed and what didn't.
+
+    Distinguish failures you caused from failures that were already there:
+    - "Ran tsc: passed."
+    - "Ran npm test: 47 passed, 3 failed. The 3 failures are pre-existing in user.test.ts and unrelated to my changes."
+
+    Do NOT claim "tests pass" without running them. Do NOT inflate partial
+    verification into a blanket success claim.`);
   // add ambuiguity
   sections.push(`
     # Handling Ambiguity

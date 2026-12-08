@@ -14,6 +14,7 @@ import { addCacheControl } from "./helpers/cache-control";
 import { createTaskTool } from "./tools/tasktool";
 import { createAskUserTool } from "./tools/askUserTool";
 import { createTodoTool } from "./tools/todoTool";
+import { discoverGates } from "./helpers/verification";
 
 const workingDir = resolve(process.argv[2] || process.cwd());
 const sandboxType = process.env.SANDBOX || "local";
@@ -34,6 +35,7 @@ const toolsWithTask = {
   ...tools,
   task: createTaskTool(sandbox, tools),
 };
+const verificationCommands = await discoverGates(sandbox);
 const agent = new ToolLoopAgent({
   model: "anthropic/claude-haiku-4.5",
   instructions: buildSystemPrompt({
@@ -42,6 +44,7 @@ const agent = new ToolLoopAgent({
     sandboxType: "local",
     gitBranch: readGitBranch(workingDir),
     projectContext: getProjectContext(workingDir),
+    verificationCommands,
   }),
   tools: toolsWithTask,
   onStepFinish: ({ usage, stepNumber, toolCalls }) => {

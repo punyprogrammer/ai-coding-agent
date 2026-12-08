@@ -29,9 +29,10 @@ CLI args
   -> resolve working directory
   -> create sandbox
   -> lifeCycle.afterStart (no hooks are registered)
-  -> build tools: read, grep, bash, askUser
+  -> build tools: read, grep, bash, askUser, todo
   -> wrap those with task
-  -> buildSystemPrompt(...)
+  -> discoverGates(sandbox) from package.json
+  -> buildSystemPrompt(..., verificationCommands)
   -> ToolLoopAgent.generate({ prompt })
        prepareCall once, then each step:
          prepareStep prunes and marks cache breakpoints
@@ -69,6 +70,7 @@ The final `console.log` of tool calls prints objects, so the terminal shows `[ob
 | `prompt/gitBranch.ts` | Current git branch |
 | `prompt/projectContext.ts` | Loads `AGENTS.md` |
 | `helpers/cache-control.ts` | Anthropic cache breakpoints |
+| `helpers/verification.ts` | Discovers verification commands from `package.json` |
 | `config/approval.ts` | Approval predicate. Not called by the bash tool |
 | `config/constants.ts` | `SAFE_PREFIXES` for interactive approval |
 | `types/types.ts` | `BashOperations` |
@@ -170,7 +172,7 @@ Optional fields `expiresAt` and `snapshot` exist on the interface. The local san
 4. Current git branch, when `readGitBranch` returns one. That command is `git branch --show-current` with a 5 second timeout. A missing repo or a detached HEAD yields `undefined`, and the line is skipped.
 5. Guardrails: small changes, reuse existing patterns, no new dependencies without asking, do not read a file twice, do not delegate the same investigation twice.
 6. `AGENTS.md` body, when `getProjectContext` returns one.
-7. Verification: run `npx tsc --noEmit` when TypeScript is present, run lint/test/build only when they exist, and do not claim tests passed unless they were run.
+7. Verification: the gates `discoverGates` found, in order. The agent must run each one, report the command and the result, and separate failures it caused from failures that were already there. An empty list tells the agent that no gates were discovered. `discoverGates` reads `package.json` through the sandbox. It checks `scripts.typecheck`, then `scripts["type-check"]`, then falls back to `npx tsc --noEmit` when `typescript` is a dependency and neither script exists. It then adds `npm run lint`, `npm test`, and `npm run build` only when those scripts exist. A missing or unreadable `package.json` returns `[]`. Other scripts, including `verify`, are not gates. `AGENTS.md` is still injected separately and is not read by `discoverGates`.
 8. Ambiguity: search first, then use `askUser` instead of guessing. A task with a path, line, or precise instruction proceeds without asking.
 
 `getProjectContext` calls `readFileSync` on `AGENTS.md` before `existsSync`. A missing file throws before the empty-string return can run.
