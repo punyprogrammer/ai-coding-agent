@@ -166,7 +166,7 @@ Optional fields `expiresAt` and `snapshot` exist on the interface. The local san
 
 1. Working directory.
 2. Sandbox line, when `sandboxType` is set. `index.ts` always passes `"local"`, including when `SANDBOX=just-bash`.
-3. Agency: use tools, do not only describe the plan. The listed tools are whatever `toolNames` contains. `index.ts` passes `read`, `grep`, and `bash`, so the text does not mention `task` or `askUser`.
+3. Agency: use tools, do not only describe the plan. The listed tools are whatever `toolNames` contains. `index.ts` passes `read`, `grep`, and `bash`, so the text does not mention `task`, `askUser`, or `todo`. Two more bullets tell the agent to grep before reading when the relevant files are not already named, and to read a file only when it is needed. A question that names a file still goes to `read`. Subagents do not receive this prompt, so the policy applies to the parent agent only.
 4. Current git branch, when `readGitBranch` returns one. That command is `git branch --show-current` with a 5 second timeout. A missing repo or a detached HEAD yields `undefined`, and the line is skipped.
 5. Guardrails: small changes, reuse existing patterns, no new dependencies without asking, do not read a file twice, do not delegate the same investigation twice.
 6. `AGENTS.md` body, when `getProjectContext` returns one.
